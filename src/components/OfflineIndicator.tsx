@@ -20,14 +20,17 @@ export default function OfflineIndicator() {
     <AnimatePresence>
       {isOffline && (
         <motion.div
-          initial={{ opacity: 0, y: -50 }}
+          initial={{ opacity: 0, y: -40 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -50 }}
-          className="fixed top-16 left-0 right-0 z-40 bg-amber-50 border-b border-amber-200 px-4 py-2"
+          exit={{ opacity: 0, y: -40 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed top-16 md:top-20 left-0 right-0 z-40"
         >
-          <div className="max-w-6xl mx-auto flex items-center gap-2 text-amber-800 text-sm">
-            <WifiOff className="w-4 h-4 shrink-0" />
-            <span>You're offline. Maps, contacts, and guest house info are still available.</span>
+          <div className="glass rounded-none md:rounded-b-xl mx-0 md:mx-4 border-x-0 md:border-x border-b border-amber-200/30 px-4 py-3">
+            <div className="max-w-6xl mx-auto flex items-center gap-2.5 text-amber-800 text-sm">
+              <WifiOff className="w-4 h-4 shrink-0" />
+              <span>You're offline. Maps, contacts, and guest house info are still available.</span>
+            </div>
           </div>
         </motion.div>
       )}
