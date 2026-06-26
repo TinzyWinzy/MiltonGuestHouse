@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Briefcase, Heart, Calendar } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { QuickBookType } from '../types'
+import type { QuickBookType, Room } from '../types'
 import { QUICK_BOOK_OPTIONS, ROOMS } from '../data'
-import { openWhatsApp } from '../whatsappUtility'
+import { addDays } from 'date-fns'
 
 const ICON_MAP: Record<string, LucideIcon> = {
   briefcase: Briefcase,
@@ -12,7 +12,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   calendar: Calendar,
 }
 
-export default function QuickBookTabs() {
+interface QuickBookTabsProps {
+  onOpenBooking: (opts?: { room?: Room; checkIn?: Date; checkOut?: Date; guests?: number }) => void
+}
+
+export default function QuickBookTabs({ onOpenBooking }: QuickBookTabsProps) {
   const [activeTab, setActiveTab] = useState<QuickBookType>('business')
 
   const option = QUICK_BOOK_OPTIONS[activeTab]
@@ -21,19 +25,14 @@ export default function QuickBookTabs() {
 
   const handleBook = () => {
     const today = new Date()
-    const checkIn = new Date(today)
-    checkIn.setDate(today.getDate() + 1)
-    const checkOut = new Date(checkIn)
-    checkOut.setDate(checkIn.getDate() + option.nights)
+    const checkIn = addDays(today, 1)
+    const checkOut = addDays(checkIn, option.nights)
 
-    openWhatsApp({
-      roomName: recommendedRoom?.name,
-      checkIn: checkIn.toLocaleDateString('en-ZA'),
-      checkOut: checkOut.toLocaleDateString('en-ZA'),
+    onOpenBooking({
+      room: recommendedRoom,
+      checkIn,
+      checkOut,
       guests: activeTab === 'couple' ? 2 : 1,
-      customMessage: option.discount
-        ? `I am interested in a *Long Stay* booking (${option.nights}+ nights) for a ${option.discount}% discount.`
-        : undefined,
     })
   }
 
@@ -137,7 +136,7 @@ export default function QuickBookTabs() {
                       onClick={handleBook}
                       className="w-full sm:w-auto bg-brand-teal text-white px-6 py-2.5 rounded-xl font-semibold transition-all duration-300 hover:bg-brand-teal-light hover:shadow-lg hover:shadow-brand-teal/20 active:scale-[0.98]"
                     >
-                      Book via WhatsApp
+                      Book Now
                     </button>
                   </div>
                 </div>
@@ -154,7 +153,14 @@ export default function QuickBookTabs() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className="glass-dark rounded-xl p-5 border border-white/10 hover:bg-white/5 transition-all duration-300"
+              className="glass-dark rounded-xl p-5 border border-white/10 hover:bg-white/5 transition-all duration-300 cursor-pointer"
+              onClick={() => {
+                const checkIn = new Date()
+                checkIn.setDate(checkIn.getDate() + 1)
+                const checkOut = new Date(checkIn)
+                checkOut.setDate(checkIn.getDate() + 2)
+                onOpenBooking({ room, checkIn, checkOut })
+              }}
             >
               <h4 className="text-white font-semibold text-sm mb-1">{room.name}</h4>
               <p className="text-brand-gold font-bold text-lg">

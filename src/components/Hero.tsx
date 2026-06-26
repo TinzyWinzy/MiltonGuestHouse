@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ShieldCheck, Wifi, Zap, ArrowDown } from 'lucide-react'
-import { openWhatsApp } from '../whatsappUtility'
 
 const BADGES = [
   { icon: Zap, label: 'Solar Backup Active', color: 'accent' },
@@ -9,7 +8,11 @@ const BADGES = [
   { icon: ShieldCheck, label: 'Secure Parking', color: 'info' },
 ]
 
-export default function Hero() {
+interface HeroProps {
+  onOpenBooking: () => void
+}
+
+export default function Hero({ onOpenBooking }: HeroProps) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.08])
@@ -68,7 +71,7 @@ export default function Hero() {
 
             <div className="flex flex-wrap gap-4">
               <button
-                onClick={() => openWhatsApp()}
+                onClick={onOpenBooking}
                 className="group relative inline-flex items-center gap-2 bg-brand-gold text-brand-teal font-semibold px-7 py-3.5 rounded-xl transition-all duration-300 hover:bg-brand-gold-light hover:shadow-xl hover:shadow-brand-gold/20 active:scale-[0.98]"
               >
                 <span className="relative z-10">Check Availability</span>
